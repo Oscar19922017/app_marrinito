@@ -1,0 +1,5 @@
+datos.db
+datos_prueba.db
+__pycache__/
+Insumos/
+*.zip

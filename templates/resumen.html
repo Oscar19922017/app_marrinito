@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block titulo %}Resumen del mes &#8212; Marranito{% endblock %}
+
+{% macro tarjeta_regla(titulo, regla, ayuda, sin_ingreso) %}
+<div class="tarjeta">
+    <div class="tarjeta-titulo">{{ titulo }}</div>
+
+    <div class="cifra">
+        {% if regla.porcentaje is none %}&#8212;{% else %}{{ regla.porcentaje }} %{% endif %}
+    </div>
+    <div class="ayuda">{{ ayuda }}</div>
+
+    <div class="dato">
+        <span class="dato-nombre">Total del mes</span>
+        <span class="valor">{% if regla.total is none %}&#8212;{% else %}{{ regla.total }} COP{% endif %}</span>
+    </div>
+
+    <div class="dato">
+        <span class="dato-nombre">Semáforo</span>
+        {% if sin_ingreso %}
+        <span class="ayuda">Sin ingreso este mes</span>
+        {% elif regla.semaforo == "verde" %}
+        <span class="etiqueta etiqueta--ingreso">Verde</span>
+        {% elif regla.semaforo == "rojo" %}
+        <span class="etiqueta etiqueta--gasto">Rojo</span>
+        {% else %}
+        <span class="ayuda">&#8212;</span>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+{% block contenido %}
+
+{% set sin_ingreso = resumen.ingreso_total == 0 %}
+
+<div class="cabecera-mes">
+    <h1 class="titulo-mes">Resumen del mes {{ resumen.mes }}</h1>
+    <p class="ayuda">Así va tu plata este mes: ingresos, gastos, regla 50/30/20 y colchón.</p>
+</div>
+
+{% if sin_ingreso %}
+<div class="alerta alerta--info">
+    <strong>Sin ingreso este mes.</strong>
+    <span>Registra tu ingreso en Movimientos para ver el semáforo 50/30/20.</span>
+</div>
+{% endif %}
+
+<div class="cuadricula">
+
+    <div class="tarjeta">
+        <div class="tarjeta-titulo">Ingreso total del mes</div>
+        <div class="cifra cifra--ingreso">{{ resumen.ingreso_total }} COP</div>
+        <div class="ayuda">Suma de todos los ingresos registrados este mes.</div>
+    </div>
+
+    <div class="tarjeta">
+        <div class="tarjeta-titulo">Gastos por categoría</div>
+        {% if resumen.gastos_por_categoria %}
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>Categoría</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in resumen.gastos_por_categoria %}
+                <tr>
+                    <td><span class="etiqueta etiqueta--categoria">{{ fila.categoria }}</span></td>
+                    <td><span class="valor valor--gasto">{{ fila.total }} COP</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="lista-vacia">Aún no hay gastos este mes.</div>
+        {% endif %}
+    </div>
+
+    {{ tarjeta_regla(
+        "Esenciales (regla 50/30/20)",
+        resumen.reglas.esenciales,
+        "Límite: 50 % del ingreso (máximo). Si pasa de 50 % sale en rojo.",
+        sin_ingreso
+    ) }}
+
+    {{ tarjeta_regla(
+        "Disfrute (regla 50/30/20)",
+        resumen.reglas.disfrute,
+        "Límite: 30 % del ingreso (máximo). Si pasa de 30 % sale en rojo.",
+        sin_ingreso
+    ) }}
+
+    {{ tarjeta_regla(
+        "Ahorro e inversión (regla 50/30/20)",
+        resumen.reglas.ahorro_inversion,
+        "Mínimo: 20 % del ingreso. Si queda por debajo de 20 % sale en rojo.",
+        sin_ingreso
+    ) }}
+
+    <div class="tarjeta">
+        <div class="tarjeta-titulo">Colchón de emergencia</div>
+        <div class="dato">
+            <span class="dato-nombre">Ahorro en colchón este mes</span>
+            <span class="valor">{{ resumen.colchon.total_mes }} COP</span>
+        </div>
+        <div class="dato">
+            <span class="dato-nombre">Promedio mensual de esenciales</span>
+            <span class="valor">{{ resumen.colchon.promedio_esenciales }} COP</span>
+        </div>
+        <div class="dato">
+            <span class="dato-nombre">Meses de colchón</span>
+            <span class="cifra cifra--pequena">{{ resumen.colchon.meses }} meses</span>
+        </div>
+        <div class="ayuda">Lo recomendado es tener entre 3 y 6 meses de gastos esenciales cubiertos.</div>
+    </div>
+
+</div>
+
+{% endblock %}

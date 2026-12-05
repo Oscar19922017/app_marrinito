@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Marranito{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+    <header class="cabecera">
+        <div class="cabecera-contenido">
+            <a href="/" class="marca">Marranito</a>
+            <nav class="navegacion">
+                <a href="/" class="nav-link">Resumen del mes</a>
+                <a href="/movimientos" class="nav-link nav-link--activo">Movimientos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="contenido">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="pie">
+        <p class="pie-texto">Marranito &#8212; tu plata, bajo control.</p>
+    </footer>
+</body>
+</html>

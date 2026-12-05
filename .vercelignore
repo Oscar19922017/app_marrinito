@@ -1,0 +1,11 @@
+datos.db
+datos_prueba.db
+__pycache__/
+Insumos/
+BITACORA.md
+QA.md
+NEGOCIO.md
+SPEC.md
+PLAN.md
+.opencode/
+*.zip

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block titulo %}Movimientos &#8212; Marranito{% endblock %}
+
+{% block contenido %}
+
+{% if error %}
+<div class="alerta alerta--error">
+    <strong>No se pudo completar la acción.</strong>
+    <span>{{ error }}</span>
+</div>
+{% endif %}
+
+<div class="tarjeta">
+    <div class="tarjeta-titulo">Importar extracto del banco (CSV)</div>
+
+    <p class="ayuda">
+        El archivo debe usar punto y coma (;) como separador y tener las columnas
+        fecha, descripcion, valor y saldo. Los gastos vienen en negativo. Los
+        movimientos quedan "Por clasificar" hasta que les asignes una categoría.
+    </p>
+
+    <form method="post" action="/movimientos/importar" enctype="multipart/form-data" class="formulario">
+        <div class="campo campo-ancho">
+            <label class="campo-etiqueta" for="archivo">Archivo CSV</label>
+            <input type="file" id="archivo" name="archivo" accept=".csv" required>
+        </div>
+
+        <div class="campo campo-ancho">
+            <button type="submit" class="boton">Importar</button>
+        </div>
+    </form>
+</div>
+
+<div class="tarjeta">
+    <div class="tarjeta-titulo">Registrar movimiento a mano</div>
+
+    <form method="post" action="/movimientos" class="formulario" novalidate>
+        <div class="campo campo-ancho">
+            <label class="campo-etiqueta" for="fecha">Fecha</label>
+            <input type="date" id="fecha" name="fecha" value="{{ valores.fecha }}" required>
+        </div>
+
+        <div class="campo campo-ancho">
+            <label class="campo-etiqueta" for="descripcion">Descripción</label>
+            <input type="text" id="descripcion" name="descripcion"
+                   value="{{ valores.descripcion }}"
+                   placeholder="Ejemplo: Sueldo diciembre o Mercado de la semana"
+                   required>
+        </div>
+
+        <div class="campo">
+            <label class="campo-etiqueta" for="valor">Valor (COP)</label>
+            <input type="number" id="valor" name="valor" min="0" step="1"
+                   value="{{ valores.valor }}" placeholder="0" required>
+        </div>
+
+        <div class="campo">
+            <label class="campo-etiqueta" for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" required>
+                {% for tipo in tipos %}
+                <option value="{{ tipo }}" {% if valores.tipo == tipo %}selected{% endif %}>
+                    {% if tipo == "ingreso" %}Ingreso{% else %}Gasto{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="campo">
+            <label class="campo-etiqueta" for="categoria">Categoría</label>
+            <select id="categoria" name="categoria" required>
+                {% for categoria in categorias %}
+                <option value="{{ categoria }}" {% if valores.categoria == categoria %}selected{% endif %}>
+                    {{ categoria }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="campo campo-ancho">
+            <button type="submit" class="boton">Guardar movimiento</button>
+        </div>
+    </form>
+</div>
+
+<div class="tarjeta">
+    <div class="tarjeta-titulo">Movimientos registrados (el más reciente arriba)</div>
+
+    {% if movimientos %}
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Descripción</th>
+                <th>Valor</th>
+                <th>Tipo</th>
+                <th>Categoría</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in movimientos %}
+            <tr>
+                <td>{{ m.fecha }}</td>
+                <td>{{ m.descripcion }}</td>
+                <td>
+                    <span class="valor valor--{{ m.tipo }}">
+                        {% if m.tipo == "ingreso" %}+{% else %}-{% endif %}{{ m.valor }}
+                    </span>
+                </td>
+                <td>
+                    <span class="etiqueta etiqueta--{{ m.tipo }}">
+                        {% if m.tipo == "ingreso" %}Ingreso{% else %}Gasto{% endif %}
+                    </span>
+                </td>
+                <td>
+                    {% if m.categoria == "Por clasificar" %}
+                    <span class="etiqueta etiqueta--pendiente">Por clasificar</span>
+                    <form method="post" action="/movimientos/clasificar" class="clasificar">
+                        <input type="hidden" name="id" value="{{ m.id }}">
+                        <select name="categoria" required aria-label="Categoría para {{ m.descripcion }}">
+                            <option value="" disabled selected>Elige categoría</option>
+                            {% for categoria in categorias %}
+                            <option value="{{ categoria }}">{{ categoria }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="boton boton--compacto">Asignar</button>
+                    </form>
+                    {% else %}
+                    <span class="etiqueta etiqueta--categoria">{{ m.categoria }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="lista-vacia">Aún no hay movimientos registrados.</div>
+    {% endif %}
+</div>
+
+{% endblock %}
